@@ -46,7 +46,7 @@
     "jiti": "^2.4.2",
     "nock": "^15.0.6",
     "smee-client": "^5.0.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.73.0",
     "vitest": "^5.0.0"
