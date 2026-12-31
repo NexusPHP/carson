@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [v1.9.1](https://github.com/NexusPHP/carson/compare/v1.9.0...v1.9.1) - 2026-12-31
+
+### Changed
+
+- Bundled dependencies are updated, including `probot` to 14.3.7 and `@octokit/webhooks` to 14.4.0.
+
 ## [v1.9.0](https://github.com/NexusPHP/carson/compare/v1.8.0...v1.9.0) - 2026-11-03
 
 ### Added
