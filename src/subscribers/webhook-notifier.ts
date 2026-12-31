@@ -20,7 +20,7 @@ const isSafeHttpsUrl = (value: string): boolean => {
 };
 
 const Settings = z.object({
-  url: z.string().refine(isSafeHttpsUrl, { message: 'url must be https:// without userinfo' }),
+  url: z.string().refine(isSafeHttpsUrl, { error: 'url must be https:// without userinfo' }),
   secret_env: z.string().min(1),
   events: z.array(z.enum(EVENT_VALUES)).default(['issues.closed']),
   require_marker: z.boolean().default(true),

@@ -61954,9 +61954,7 @@ var CachePrunerSubscriber = class extends Subscriber {
     const { data: repository } = await context.octokit.rest.repos.get({ owner, repo });
     const protectedRefs = /* @__PURE__ */ new Set([`refs/heads/${repository.default_branch}`, ...settings.protected_refs ?? []]);
     const now = Date.now();
-    return caches.filter(
-      (cache2) => !protectedRefs.has(cache2.ref) && (olderThan(cache2.last_accessed_at, settings.max_idle_days, now) || olderThan(cache2.created_at, settings.max_age_days, now))
-    );
+    return caches.filter((cache2) => !protectedRefs.has(cache2.ref) && (olderThan(cache2.last_accessed_at, settings.max_idle_days, now) || olderThan(cache2.created_at, settings.max_age_days, now)));
   }
   async #list(octokit, params) {
     const listed = await octokit.paginate(octokit.rest.actions.getActionsCacheList, { ...params, per_page: 100 });
@@ -62628,10 +62626,10 @@ var EventSettings = external_exports.object({
   fields: external_exports.record(external_exports.string().min(1), FieldSpec).default({}),
   dedupe: external_exports.boolean().default(false)
 }).refine((event) => event.label_field === void 0 || event.label_allowlist !== void 0, {
-  message: "label_allowlist is required when label_field is set"
+  error: "label_allowlist is required when label_field is set"
 });
 var Settings6 = external_exports.object({
-  events: external_exports.record(external_exports.string().regex(/^[\w.-]{1,100}$/), EventSettings).refine((events) => Object.keys(events).length > 0, { message: "events must not be empty" })
+  events: external_exports.record(external_exports.string().regex(/^[\w.-]{1,100}$/), EventSettings).refine((events) => Object.keys(events).length > 0, { error: "events must not be empty" })
 });
 var buildTemplateContext = (eventType, eventConfig, payload) => {
   const templateContext = {};
@@ -64327,7 +64325,7 @@ var isSafeHttpsUrl = (value) => {
   return url2.protocol === "https:" && url2.username === "" && url2.password === "";
 };
 var Settings20 = external_exports.object({
-  url: external_exports.string().refine(isSafeHttpsUrl, { message: "url must be https:// without userinfo" }),
+  url: external_exports.string().refine(isSafeHttpsUrl, { error: "url must be https:// without userinfo" }),
   secret_env: external_exports.string().min(1),
   events: external_exports.array(external_exports.enum(EVENT_VALUES)).default(["issues.closed"]),
   require_marker: external_exports.boolean().default(true),

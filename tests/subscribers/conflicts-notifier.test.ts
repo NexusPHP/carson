@@ -131,8 +131,7 @@ const mockCommentsQuery = (nodes: CommentNode[]): nock.Scope => {
 const mockMinimize = (subjectId: string): nock.Scope => {
   return nock('https://api.github.com')
     .post('/graphql', (body: GraphqlBody) =>
-      body.query?.includes('minimizeComment') === true && body.variables?.['subjectId'] === subjectId,
-    )
+      body.query?.includes('minimizeComment') === true && body.variables?.['subjectId'] === subjectId)
     .reply(200, {
       data: { minimizeComment: { minimizedComment: { isMinimized: true } } },
     });
@@ -141,8 +140,7 @@ const mockMinimize = (subjectId: string): nock.Scope => {
 const mockUnminimize = (subjectId: string): nock.Scope => {
   return nock('https://api.github.com')
     .post('/graphql', (body: GraphqlBody) =>
-      body.query?.includes('unminimizeComment') === true && body.variables?.['subjectId'] === subjectId,
-    )
+      body.query?.includes('unminimizeComment') === true && body.variables?.['subjectId'] === subjectId)
     .reply(200, {
       data: { unminimizeComment: { unminimizedComment: { id: subjectId } } },
     });
@@ -822,8 +820,7 @@ describe('conflicts-notifier subscriber (scheduled sweep)', () => {
     mockCommentsQuery([]);
     const createScope = nock('https://api.github.com')
       .post(`/repos/acme/widgets/issues/${PR_NUMBER}/comments`, (body: { body?: string }) =>
-        body.body?.endsWith('<!-- carson:conflicts-notifier -->') === true,
-      )
+        body.body?.endsWith('<!-- carson:conflicts-notifier -->') === true)
       .reply(201, {});
 
     const result = await runSweep(CONFIG_SWEEP);

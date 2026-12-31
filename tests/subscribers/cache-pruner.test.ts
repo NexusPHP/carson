@@ -234,8 +234,7 @@ const makeHarness = (caches: CacheShape[], config: unknown, closedPrs: number[] 
   const deleteMock = vi.fn().mockResolvedValue({});
   const paginateMock = vi.fn().mockResolvedValue(caches.map(cache));
   const pullGetMock = vi.fn().mockImplementation(async ({ pull_number }: { pull_number: number }) =>
-    await Promise.resolve({ data: { state: closedPrs.includes(pull_number) ? 'closed' : 'open' } }),
-  );
+    await Promise.resolve({ data: { state: closedPrs.includes(pull_number) ? 'closed' : 'open' } }));
   const repoGetMock = vi.fn().mockResolvedValue({ data: { default_branch: 'main' } });
 
   const context: ScheduledContext = {

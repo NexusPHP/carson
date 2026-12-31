@@ -206,8 +206,7 @@ export class CachePrunerSubscriber extends Subscriber {
 
     return caches.filter((cache) =>
       !protectedRefs.has(cache.ref)
-      && (olderThan(cache.last_accessed_at, settings.max_idle_days, now) || olderThan(cache.created_at, settings.max_age_days, now)),
-    );
+      && (olderThan(cache.last_accessed_at, settings.max_idle_days, now) || olderThan(cache.created_at, settings.max_age_days, now)));
   }
 
   async #list(octokit: Octokit, params: Repo & { ref?: string }): Promise<ActionsCache[]> {

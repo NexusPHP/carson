@@ -629,8 +629,7 @@ const makeSweepHarness = (prs: OpenPr[], reviews: Record<number, SweepReview[]>,
   const addLabelsMock = vi.fn().mockResolvedValue({});
   const removeLabelMock = vi.fn().mockResolvedValue({});
   const permissionMock = vi.fn().mockImplementation(async ({ username }: { username: string }) =>
-    await Promise.resolve({ data: { role_name: username === 'outsider' ? 'read' : 'write' } }),
-  );
+    await Promise.resolve({ data: { role_name: username === 'outsider' ? 'read' : 'write' } }));
   const paginateMock = vi.fn().mockImplementation(async (fn: string, params: { pull_number?: number }) => {
     if (fn === 'list-fn') {
       return await Promise.resolve(prs.map((pr) => ({

@@ -43,8 +43,7 @@ const mockEarlierItems = (type: 'pr' | 'issue', total: number, status = 200): no
     .get('/search/issues')
     .query((query) =>
       query['q'] === `repo:acme/widgets is:${type} author:octocat created:<2026-09-19T08:00:00Z`
-      && query['per_page'] === '1',
-    )
+      && query['per_page'] === '1')
     .reply(status, { total_count: total, incomplete_results: false, items: [] });
 
 const mockPermission = (roleName: string): nock.Scope =>
