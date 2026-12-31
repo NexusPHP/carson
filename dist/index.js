@@ -64849,6 +64849,7 @@ var emitterEventNames = [
   "code_scanning_alert.fixed",
   "code_scanning_alert.reopened",
   "code_scanning_alert.reopened_by_user",
+  "code_scanning_alert.updated_assignment",
   "commit_comment",
   "commit_comment.created",
   "create",
@@ -64861,6 +64862,7 @@ var emitterEventNames = [
   "custom_property_values.updated",
   "delete",
   "dependabot_alert",
+  "dependabot_alert.assignees_changed",
   "dependabot_alert.auto_dismissed",
   "dependabot_alert.auto_reopened",
   "dependabot_alert.created",
@@ -64920,17 +64922,24 @@ var emitterEventNames = [
   "issue_comment.created",
   "issue_comment.deleted",
   "issue_comment.edited",
+  "issue_comment.pinned",
+  "issue_comment.unpinned",
   "issue_dependencies",
   "issue_dependencies.blocked_by_added",
   "issue_dependencies.blocked_by_removed",
   "issue_dependencies.blocking_added",
   "issue_dependencies.blocking_removed",
+  "issue_relates_to",
+  "issue_relates_to.relates_to_added",
+  "issue_relates_to.relates_to_removed",
   "issues",
   "issues.assigned",
   "issues.closed",
   "issues.deleted",
   "issues.demilestoned",
   "issues.edited",
+  "issues.field_added",
+  "issues.field_removed",
   "issues.labeled",
   "issues.locked",
   "issues.milestoned",
@@ -64945,9 +64954,11 @@ var emitterEventNames = [
   "issues.unpinned",
   "issues.untyped",
   "label",
+  "label.archived",
   "label.created",
   "label.deleted",
   "label.edited",
+  "label.unarchived",
   "marketplace_purchase",
   "marketplace_purchase.cancelled",
   "marketplace_purchase.changed",
@@ -65045,6 +65056,7 @@ var emitterEventNames = [
   "pull_request.reopened",
   "pull_request.review_request_removed",
   "pull_request.review_requested",
+  "pull_request.stacked",
   "pull_request.synchronize",
   "pull_request.unassigned",
   "pull_request.unlabeled",
@@ -65100,6 +65112,8 @@ var emitterEventNames = [
   "secret_scanning_alert",
   "secret_scanning_alert.assigned",
   "secret_scanning_alert.created",
+  "secret_scanning_alert.metadata_created",
+  "secret_scanning_alert.metadata_removed",
   "secret_scanning_alert.publicly_leaked",
   "secret_scanning_alert.reopened",
   "secret_scanning_alert.resolved",
@@ -65259,7 +65273,12 @@ function receiverHandle(state, event) {
     }
     return promise2.then((event2) => {
       return handler2(event2);
-    }).catch((error63) => errors.push(Object.assign(error63, { event })));
+    }).catch((error63) => {
+      if (error63 === null || typeof error63 !== "object" && typeof error63 !== "function") {
+        error63 = new Error(String(error63), { cause: error63 });
+      }
+      errors.push(Object.assign(error63, { event }));
+    });
   });
   return Promise.all(promises3).then(() => {
     if (errors.length === 0) {
@@ -65309,12 +65328,12 @@ function createEventHandler(options2) {
     receive: receiverHandle.bind(null, state)
   };
 }
-async function verifyAndReceive(state, event) {
+async function verifyAndParse(secret, event, additionalSecrets) {
   const matchesSignature = await verifyWithFallback(
-    state.secret,
+    secret,
     event.payload,
     event.signature,
-    state.additionalSecrets
+    additionalSecrets
   ).catch(() => false);
   if (!matchesSignature) {
     const error63 = new Error(
@@ -65322,7 +65341,7 @@ async function verifyAndReceive(state, event) {
     );
     error63.event = event;
     error63.status = 400;
-    return state.eventHandler.receive(error63);
+    return error63;
   }
   let payload;
   try {
@@ -65332,11 +65351,16 @@ async function verifyAndReceive(state, event) {
     error63.status = 400;
     throw new AggregateError([error63], error63.message);
   }
-  return state.eventHandler.receive({
+  return {
     id: event.id,
     name: event.name,
     payload
-  });
+  };
+}
+async function verifyAndReceive(state, event) {
+  return state.eventHandler.receive(
+    await verifyAndParse(state.secret, event, state.additionalSecrets)
+  );
 }
 function normalizeTrailingSlashes(path2) {
   let i = path2.length;
@@ -65575,6 +65599,7 @@ var Webhooks = class {
   removeListener;
   receive;
   verifyAndReceive;
+  verifyAndParse;
   constructor(options2) {
     if (!options2 || !options2.secret) {
       throw new Error("[@octokit/webhooks] options.secret required");
@@ -65594,6 +65619,9 @@ var Webhooks = class {
     this.removeListener = state.eventHandler.removeListener;
     this.receive = state.eventHandler.receive;
     this.verifyAndReceive = verifyAndReceive.bind(null, state);
+    this.verifyAndParse = async (event) => {
+      return verifyAndParse(state.secret, event, state.additionalSecrets);
+    };
   }
 };
 
