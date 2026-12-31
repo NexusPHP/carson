@@ -118,7 +118,10 @@ describe('stale subscriber', () => {
     await runScheduled(context);
 
     expect(addLabelsMock).toHaveBeenCalledWith({
-      owner: 'acme', repo: 'widgets', issue_number: 1, labels: ['stale'],
+      owner: 'acme',
+      repo: 'widgets',
+      issue_number: 1,
+      labels: ['stale'],
     });
     const commentBody = createCommentMock.mock.calls[0]?.[0].body as string;
     expect(commentBody).toContain('This issue has been inactive for 60 days');
@@ -154,7 +157,10 @@ describe('stale subscriber', () => {
       body: 'Closing this issue due to extended inactivity.',
     }));
     expect(updateMock).toHaveBeenCalledWith({
-      owner: 'acme', repo: 'widgets', issue_number: 3, state: 'closed',
+      owner: 'acme',
+      repo: 'widgets',
+      issue_number: 3,
+      state: 'closed',
     });
     const [commentOrder = Number.NaN] = createCommentMock.mock.invocationCallOrder;
     const [updateOrder = Number.NaN] = updateMock.mock.invocationCallOrder;
@@ -366,8 +372,7 @@ interface GraphqlBody {
 const mockMinimize = (subjectId: string): nock.Scope => {
   return nock('https://api.github.com')
     .post('/graphql', (body: GraphqlBody) =>
-      body.query.includes('minimizeComment') && body.variables?.['subjectId'] === subjectId,
-    )
+      body.query.includes('minimizeComment') && body.variables?.['subjectId'] === subjectId)
     .reply(200, {
       data: { minimizeComment: { minimizedComment: { isMinimized: true } } },
     });

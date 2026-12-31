@@ -23,12 +23,12 @@ const EventSettings = z.object({
   fields: z.record(z.string().min(1), FieldSpec).default({}),
   dedupe: z.boolean().default(false),
 }).refine((event) => event.label_field === undefined || event.label_allowlist !== undefined, {
-  message: 'label_allowlist is required when label_field is set',
+  error: 'label_allowlist is required when label_field is set',
 });
 
 const Settings = z.object({
   events: z.record(z.string().regex(/^[\w.-]{1,100}$/), EventSettings)
-    .refine((events) => Object.keys(events).length > 0, { message: 'events must not be empty' }),
+    .refine((events) => Object.keys(events).length > 0, { error: 'events must not be empty' }),
 });
 
 type EventConfig = z.infer<typeof EventSettings>;
